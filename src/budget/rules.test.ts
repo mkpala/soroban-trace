@@ -83,3 +83,12 @@ test("evaluateBudget fires a violation when eventCount exceeds maxEventCount", (
   assert.equal(result.violations[0]?.limit, 3);
   assert.match(result.violations[0]?.message ?? "", /Events: 4 exceeds budget 3/);
 });
+
+test("evaluateBudget passes at exactly maxEventCount and reports utilization", () => {
+  const result = evaluateBudget({ ...SAMPLE, eventCount: 2 }, { maxEventCount: 2 });
+  assert.equal(result.pass, true);
+  assert.equal(result.utilization.maxEventCount, 100);
+  assert.equal(evaluateBudget(SAMPLE, { maxEventCount: 4 }).utilization.maxEventCount, 25);
+  // No limit set, no utilization entry.
+  assert.equal(evaluateBudget(SAMPLE, {}).utilization.maxEventCount, undefined);
+});
