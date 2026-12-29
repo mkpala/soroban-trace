@@ -2,9 +2,9 @@ name: Docs
 on:
   push:
     branches: [main]
-    paths: ["README.md", "CONTRIBUTING.md", "SECURITY.md", "ISSUES.md", "docs/**", "scripts/check-doc-links.mjs"]
+    paths: ["README.md", "CONTRIBUTING.md", "SECURITY.md", "ISSUES.md", "docs/**", "scripts/check-doc-links.mjs", "scripts/check-badges.mjs", "package.json"]
   pull_request:
-    paths: ["README.md", "CONTRIBUTING.md", "SECURITY.md", "ISSUES.md", "docs/**", "scripts/check-doc-links.mjs"]
+    paths: ["README.md", "CONTRIBUTING.md", "SECURITY.md", "ISSUES.md", "docs/**", "scripts/check-doc-links.mjs", "scripts/check-badges.mjs", "package.json"]
 permissions:
   contents: read
 jobs:
