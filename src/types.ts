@@ -84,6 +84,8 @@ export interface BudgetLimits {
   maxResourceFee?: string;
   maxReadOnlyKeys?: number;
   maxReadWriteKeys?: number;
+  /** Most contract events the call may emit. */
+  maxEventCount?: number;
 }
 
 export interface BudgetConfig extends BudgetLimits {

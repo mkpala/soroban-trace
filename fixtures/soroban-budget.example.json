@@ -5,5 +5,6 @@
   "maxWriteBytes": 65536,
   "maxResourceFee": "5000000",
   "maxReadOnlyKeys": 20,
-  "maxReadWriteKeys": 10
+  "maxReadWriteKeys": 10,
+  "maxEventCount": 8
 }

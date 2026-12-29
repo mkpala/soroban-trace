@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import type { ResourceSummary } from "../types.js";
-import { diffResources, evaluateBudget, formatBudgetReport } from "./rules.js";
+import { diffResources, evaluateBudget, formatBudgetReport, loadBudgetConfig } from "./rules.js";
 
 const SAMPLE: ResourceSummary = {
   cpuInstructions: 50_000,
@@ -72,4 +75,50 @@ test("diffResources preserves BigInt precision for minResourceFee deltas", () =>
   ).find((d) => d.metric === "minResourceFee");
   assert.equal(fromZero?.delta, "1000");
   assert.equal(fromZero?.percentChange, null);
+});
+
+test("evaluateBudget fires a violation when eventCount exceeds maxEventCount", () => {
+  const result = evaluateBudget({ ...SAMPLE, eventCount: 4 }, { maxEventCount: 3 });
+  assert.equal(result.pass, false);
+  assert.equal(result.violations.length, 1);
+  assert.equal(result.violations[0]?.metric, "maxEventCount");
+  assert.equal(result.violations[0]?.actual, 4);
+  assert.equal(result.violations[0]?.limit, 3);
+  assert.match(result.violations[0]?.message ?? "", /Events: 4 exceeds budget 3/);
+});
+
+test("evaluateBudget passes at exactly maxEventCount and reports utilization", () => {
+  const result = evaluateBudget({ ...SAMPLE, eventCount: 2 }, { maxEventCount: 2 });
+  assert.equal(result.pass, true);
+  assert.equal(result.utilization.maxEventCount, 100);
+  assert.equal(evaluateBudget(SAMPLE, { maxEventCount: 4 }).utilization.maxEventCount, 25);
+  // No limit set, no utilization entry.
+  assert.equal(evaluateBudget(SAMPLE, {}).utilization.maxEventCount, undefined);
+});
+
+test("evaluateBudget honors perContract maxEventCount overrides", () => {
+  const config = {
+    maxEventCount: 10,
+    perContract: { [SAMPLE.contractId!]: { maxEventCount: 0 } },
+  };
+  const result = evaluateBudget(SAMPLE, config);
+  assert.equal(result.appliedLimits.maxEventCount, 0);
+  assert.equal(result.pass, false);
+  assert.equal(evaluateBudget(SAMPLE, config, "COTHER").pass, true);
+});
+
+test("loadBudgetConfig accepts maxEventCount and rejects invalid values", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "soroban-trace-"));
+  const write = (config: unknown) => {
+    const file = path.join(dir, "soroban-budget.json");
+    fs.writeFileSync(file, JSON.stringify(config));
+    return file;
+  };
+  try {
+    assert.equal(loadBudgetConfig(write({ maxEventCount: 5 })).maxEventCount, 5);
+    assert.throws(() => loadBudgetConfig(write({ maxEventCount: -1 })), /Invalid maxEventCount/);
+    assert.throws(() => loadBudgetConfig(write({ maxEventCount: "5" })), /Invalid maxEventCount/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

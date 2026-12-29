@@ -18,7 +18,14 @@ export function loadBudgetConfig(filePath: string): BudgetConfig {
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     throw new Error("Budget config must be a JSON object.");
   }
-  for (const key of ["maxCpuInstructions", "maxReadBytes", "maxWriteBytes", "maxReadOnlyKeys", "maxReadWriteKeys"] as const) {
+  for (const key of [
+    "maxCpuInstructions",
+    "maxReadBytes",
+    "maxWriteBytes",
+    "maxReadOnlyKeys",
+    "maxReadWriteKeys",
+    "maxEventCount",
+  ] as const) {
     const v = parsed[key];
     if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < 0)) {
       throw new Error(`Invalid ${key}: must be a non-negative finite number.`);
@@ -46,6 +53,7 @@ export function evaluateBudget(
     maxResourceFee: override?.maxResourceFee ?? config.maxResourceFee,
     maxReadOnlyKeys: override?.maxReadOnlyKeys ?? config.maxReadOnlyKeys,
     maxReadWriteKeys: override?.maxReadWriteKeys ?? config.maxReadWriteKeys,
+    maxEventCount: override?.maxEventCount ?? config.maxEventCount,
   };
 
   const violations: BudgetViolation[] = [];
@@ -74,6 +82,7 @@ export function evaluateBudget(
   checkNumeric("maxWriteBytes", summary.writeBytes, appliedLimits.maxWriteBytes, "Write bytes");
   checkNumeric("maxReadOnlyKeys", summary.readOnlyKeys, appliedLimits.maxReadOnlyKeys, "Read-only keys");
   checkNumeric("maxReadWriteKeys", summary.readWriteKeys, appliedLimits.maxReadWriteKeys, "Read-write keys");
+  checkNumeric("maxEventCount", summary.eventCount, appliedLimits.maxEventCount, "Events");
 
   if (appliedLimits.maxResourceFee !== undefined) {
     const actualFee = BigInt(summary.minResourceFee);

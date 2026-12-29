@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ### Added
 - Initial release of `@soroban-relay-labs/soroban-trace` with `decodeEnvelope`, `decodeFootprint`, `decodeAuthEntries`, `formatScVal`, `createRpcClient`, `summarizeSimulation`, `evaluateBudget`, `diffResources`, and the `soroban-trace` CLI.
+- `maxEventCount` budget limit: `evaluateBudget` reports a violation when a call emits more contract events than allowed. It is validated by `loadBudgetConfig` and can be set per contract.
 - Five-module layout, `docs/`, governance templates, CI, docs check, security/CodeQL, Dependabot, malware guard, and auto-labeler workflows.
 - `decodeEnvelope` includes the hex hash of `memoReturn` memos (`{ type: "return", value }`), and decodes memos on legacy v0 envelopes. The memo logic is exported as `decodeMemo`.
 - Bundled unsigned Testnet invoke fixture (`fixtures/sample-invoke.json`) and budget config example (`fixtures/soroban-budget.example.json`).
