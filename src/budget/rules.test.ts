@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import type { ResourceSummary } from "../types.js";
-import { diffResources, evaluateBudget, formatBudgetReport } from "./rules.js";
+import { diffResources, evaluateBudget, formatBudgetReport, loadBudgetConfig } from "./rules.js";
 
 const SAMPLE: ResourceSummary = {
   cpuInstructions: 50_000,
@@ -102,4 +105,20 @@ test("evaluateBudget honors perContract maxEventCount overrides", () => {
   assert.equal(result.appliedLimits.maxEventCount, 0);
   assert.equal(result.pass, false);
   assert.equal(evaluateBudget(SAMPLE, config, "COTHER").pass, true);
+});
+
+test("loadBudgetConfig accepts maxEventCount and rejects invalid values", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "soroban-trace-"));
+  const write = (config: unknown) => {
+    const file = path.join(dir, "soroban-budget.json");
+    fs.writeFileSync(file, JSON.stringify(config));
+    return file;
+  };
+  try {
+    assert.equal(loadBudgetConfig(write({ maxEventCount: 5 })).maxEventCount, 5);
+    assert.throws(() => loadBudgetConfig(write({ maxEventCount: -1 })), /Invalid maxEventCount/);
+    assert.throws(() => loadBudgetConfig(write({ maxEventCount: "5" })), /Invalid maxEventCount/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
