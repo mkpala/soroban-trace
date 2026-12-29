@@ -53,6 +53,7 @@ export function evaluateBudget(
     maxResourceFee: override?.maxResourceFee ?? config.maxResourceFee,
     maxReadOnlyKeys: override?.maxReadOnlyKeys ?? config.maxReadOnlyKeys,
     maxReadWriteKeys: override?.maxReadWriteKeys ?? config.maxReadWriteKeys,
+    maxEventCount: override?.maxEventCount ?? config.maxEventCount,
   };
 
   const violations: BudgetViolation[] = [];
