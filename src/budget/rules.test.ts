@@ -92,3 +92,14 @@ test("evaluateBudget passes at exactly maxEventCount and reports utilization", (
   // No limit set, no utilization entry.
   assert.equal(evaluateBudget(SAMPLE, {}).utilization.maxEventCount, undefined);
 });
+
+test("evaluateBudget honors perContract maxEventCount overrides", () => {
+  const config = {
+    maxEventCount: 10,
+    perContract: { [SAMPLE.contractId!]: { maxEventCount: 0 } },
+  };
+  const result = evaluateBudget(SAMPLE, config);
+  assert.equal(result.appliedLimits.maxEventCount, 0);
+  assert.equal(result.pass, false);
+  assert.equal(evaluateBudget(SAMPLE, config, "COTHER").pass, true);
+});
