@@ -5,6 +5,7 @@
 [![Security](https://github.com/soroban-relay-labs/soroban-trace/actions/workflows/security.yml/badge.svg)](https://github.com/soroban-relay-labs/soroban-trace/actions/workflows/security.yml)
 [![Malware guard](https://github.com/soroban-relay-labs/soroban-trace/actions/workflows/malware-guard.yml/badge.svg)](https://github.com/soroban-relay-labs/soroban-trace/actions/workflows/malware-guard.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
+[![Node.js >=20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](./package.json)
 
 **A TypeScript CLI and library for Soroban developers that complements `stellar-cli` and Soroban RPC by decoding transaction XDR envelopes, inspecting resource footprints, and enforcing CI fee-budget gates before deployment.**
 
