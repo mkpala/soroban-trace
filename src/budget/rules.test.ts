@@ -73,3 +73,13 @@ test("diffResources preserves BigInt precision for minResourceFee deltas", () =>
   assert.equal(fromZero?.delta, "1000");
   assert.equal(fromZero?.percentChange, null);
 });
+
+test("evaluateBudget fires a violation when eventCount exceeds maxEventCount", () => {
+  const result = evaluateBudget({ ...SAMPLE, eventCount: 4 }, { maxEventCount: 3 });
+  assert.equal(result.pass, false);
+  assert.equal(result.violations.length, 1);
+  assert.equal(result.violations[0]?.metric, "maxEventCount");
+  assert.equal(result.violations[0]?.actual, 4);
+  assert.equal(result.violations[0]?.limit, 3);
+  assert.match(result.violations[0]?.message ?? "", /Events: 4 exceeds budget 3/);
+});
