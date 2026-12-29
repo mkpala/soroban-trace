@@ -28,7 +28,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/**/*.test.js",
     "lint": "node scripts/lint.mjs",
-    "docs:check": "node scripts/check-doc-links.mjs",
+    "docs:check": "node scripts/check-doc-links.mjs && node scripts/check-badges.mjs",
     "setup": "node scripts/setup.mjs",
     "generate:fixtures": "npm run build && node scripts/generate-fixtures.mjs"
   },
