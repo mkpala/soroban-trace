@@ -20,6 +20,14 @@ if (!engines) {
   }
 }
 
+// The version badge reads package.json from GitHub, so it must name this
+// repository or it shows another project's version.
+const repo = pkg.repository?.url?.match(/github\.com\/([^/]+\/[^/.]+)/)?.[1];
+const versionBadge = readme.match(/img\.shields\.io\/github\/package-json\/v\/([^/?)]+\/[^/?)]+)/);
+if (versionBadge && repo && versionBadge[1] !== repo) {
+  errors.push(`README.md version badge reads ${versionBadge[1]} but package.json repository is ${repo}.`);
+}
+
 if (errors.length > 0) {
   for (const e of errors) console.error(e);
   process.exit(1);
