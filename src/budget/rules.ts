@@ -82,6 +82,7 @@ export function evaluateBudget(
   checkNumeric("maxWriteBytes", summary.writeBytes, appliedLimits.maxWriteBytes, "Write bytes");
   checkNumeric("maxReadOnlyKeys", summary.readOnlyKeys, appliedLimits.maxReadOnlyKeys, "Read-only keys");
   checkNumeric("maxReadWriteKeys", summary.readWriteKeys, appliedLimits.maxReadWriteKeys, "Read-write keys");
+  checkNumeric("maxEventCount", summary.eventCount, appliedLimits.maxEventCount, "Events");
 
   if (appliedLimits.maxResourceFee !== undefined) {
     const actualFee = BigInt(summary.minResourceFee);
