@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Initial release of `@soroban-relay-labs/soroban-trace` with `decodeEnvelope`, `decodeFootprint`, `decodeAuthEntries`, `formatScVal`, `createRpcClient`, `summarizeSimulation`, `evaluateBudget`, `diffResources`, and the `soroban-trace` CLI.
 - Five-module layout, `docs/`, governance templates, CI, docs check, security/CodeQL, Dependabot, malware guard, and auto-labeler workflows.
 - Bundled unsigned Testnet invoke fixture (`fixtures/sample-invoke.json`) and budget config example (`fixtures/soroban-budget.example.json`).
+- README badges for the supported Node.js version (`>=20`, from `engines.node`) and the package version. `npm run docs:check` fails if the Node.js badge stops matching `package.json`.
 
 ## [0.1.0] - 2026-12-26
 
