@@ -51,17 +51,7 @@ export function decodeEnvelope(
       sourceAccount = Address.account(src.med25519().ed25519()).toString();
     }
 
-    const txMemo = tx.memo();
-    const memoKind = txMemo.switch().name;
-    if (memoKind === "memoText") {
-      memo = { type: "text", value: txMemo.text().toString("utf-8") };
-    } else if (memoKind === "memoId") {
-      memo = { type: "id", value: txMemo.id().toString() };
-    } else if (memoKind === "memoHash") {
-      memo = { type: "hash", value: Buffer.from(txMemo.hash()).toString("hex") };
-    } else if (memoKind !== "memoNone") {
-      memo = { type: memoKind };
-    }
+    memo = decodeMemo(tx.memo());
 
     const ext = tx.ext();
     if (ext.switch() === 1) {
@@ -74,6 +64,7 @@ export function decodeEnvelope(
     sequence = tx.seqNum().toString();
     rawOps = tx.operations();
     signatureCount = v0.signatures().length;
+    memo = decodeMemo(tx.memo());
   }
 
   const operations = rawOps.map((op, index) => decodeOperation(op, index));
@@ -90,6 +81,27 @@ export function decodeEnvelope(
     footprint,
     signatureCount,
   };
+}
+
+/**
+ * Summarizes a transaction memo. Text is decoded as UTF-8, ids as decimal
+ * strings, and hash and return memos as 64-character hex. Returns undefined
+ * for memoNone.
+ */
+export function decodeMemo(txMemo: xdr.Memo): { type: string; value?: string } | undefined {
+  const memoKind = txMemo.switch().name;
+  if (memoKind === "memoText") {
+    return { type: "text", value: txMemo.text().toString("utf-8") };
+  } else if (memoKind === "memoId") {
+    return { type: "id", value: txMemo.id().toString() };
+  } else if (memoKind === "memoHash") {
+    return { type: "hash", value: Buffer.from(txMemo.hash()).toString("hex") };
+  } else if (memoKind === "memoReturn") {
+    return { type: "return", value: Buffer.from(txMemo.retHash()).toString("hex") };
+  } else if (memoKind !== "memoNone") {
+    return { type: memoKind };
+  }
+  return undefined;
 }
 
 function decodeOperation(op: xdr.Operation, index: number): DecodedOperation {

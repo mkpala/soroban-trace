@@ -1,4 +1,4 @@
-export { decodeEnvelope } from "./decoder/envelope.js";
+export { decodeEnvelope, decodeMemo } from "./decoder/envelope.js";
 export { decodeFootprint, decodeAuthEntries, summarizeLedgerKey } from "./decoder/footprint.js";
 export { formatScVal, stringifyScVal } from "./decoder/scval.js";
 export { createRpcClient, summarizeSimulation } from "./simulator/rpc.js";
