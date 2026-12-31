@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
+- Tag-triggered release workflow (`.github/workflows/release.yml`, `v*.*.*`): verifies the tag matches `package.json`, runs lint, typecheck, tests and a tarball smoke test (`scripts/release-smoke.mjs`), then publishes with `npm publish --provenance` (dry-run only when `NPM_TOKEN` is unset).
 - Initial release of `@soroban-relay-labs/soroban-trace` with `decodeEnvelope`, `decodeFootprint`, `decodeAuthEntries`, `formatScVal`, `createRpcClient`, `summarizeSimulation`, `evaluateBudget`, `diffResources`, and the `soroban-trace` CLI.
 - `maxEventCount` budget limit: `evaluateBudget` reports a violation when a call emits more contract events than allowed. It is validated by `loadBudgetConfig` and can be set per contract.
 - Five-module layout, `docs/`, governance templates, CI, docs check, security/CodeQL, Dependabot, malware guard, and auto-labeler workflows.
