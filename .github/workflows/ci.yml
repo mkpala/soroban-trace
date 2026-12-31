@@ -26,3 +26,31 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: node dist/cli/index.js decode fixtures/sample-invoke.json --format text
+
+  check-action:
+    name: Verify composite action.yml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run budget check action against sample fixture
+        id: budget
+        uses: ./
+        with:
+          xdr-file: fixtures/sample-invoke.json
+          budget-file: fixtures/soroban-budget.example.json
+          network: testnet
+          format: markdown
+      - name: Assert action outputs
+        env:
+          PASS: ${{ steps.budget.outputs.pass }}
+          REPORT: ${{ steps.budget.outputs.report }}
+        run: |
+          if [ "$PASS" != "true" ]; then
+            echo "Expected pass=true, got $PASS" >&2
+            exit 1
+          fi
+          if [ -z "$REPORT" ]; then
+            echo "Expected non-empty report output" >&2
+            exit 1
+          fi
+          echo "Action output verified (pass=$PASS)."
