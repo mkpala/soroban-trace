@@ -81,7 +81,7 @@ async function main(): Promise<void> {
     const format = getFlag(rest, "--format") ?? "json";
     const decoded = decodeEnvelope(await readInput(target), net.passphrase);
     if (format === "html") {
-      console.log(renderEnvelopeHtml(decoded));
+      console.log(renderEnvelopeHtml(decoded, networkName));
     } else if (format === "text") {
       console.log(`Envelope: ${decoded.envelopeType} | Fee: ${decoded.fee} stroops | Ops: ${decoded.operations.length}`);
       for (const op of decoded.operations) {

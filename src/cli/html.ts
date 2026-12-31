@@ -96,7 +96,15 @@ function renderOperation(op: DecodedOperation): string {
   </details>`;
 }
 
-export function renderEnvelopeHtml(decoded: DecodedEnvelope): string {
+function resolveNetworkLabel(passphrase: string): string {
+  if (passphrase === "Test SDF Network ; September 2015") return "testnet";
+  if (passphrase === "Public Global Stellar Network ; September 2015") return "mainnet";
+  if (passphrase === "Test SDF Future Network ; October 2022") return "futurenet";
+  return "custom";
+}
+
+export function renderEnvelopeHtml(decoded: DecodedEnvelope, networkLabel?: string): string {
+  const networkDisplay = networkLabel ?? resolveNetworkLabel(decoded.networkPassphrase);
   const memoText = decoded.memo
     ? decoded.memo.value
       ? `${decoded.memo.type}: ${decoded.memo.value}`
@@ -184,7 +192,7 @@ export function renderEnvelopeHtml(decoded: DecodedEnvelope): string {
     <h2>Envelope Summary</h2>
     <dl class="kv">
       <dt>Envelope Type</dt><dd><code>${escapeHtml(decoded.envelopeType)}</code></dd>
-      <dt>Network</dt><dd>${escapeHtml(decoded.networkPassphrase)}</dd>
+      <dt>Network</dt><dd>${escapeHtml(networkDisplay)}</dd>
       ${decoded.hash ? `<dt>Hash</dt><dd><code>${escapeHtml(decoded.hash)}</code></dd>` : ""}
       ${decoded.sourceAccount ? `<dt>Source Account</dt><dd><code>${escapeHtml(decoded.sourceAccount)}</code></dd>` : ""}
       ${decoded.sequence ? `<dt>Sequence</dt><dd><code>${escapeHtml(decoded.sequence)}</code></dd>` : ""}
