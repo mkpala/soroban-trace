@@ -1,0 +1,58 @@
+name: Check Soroban fee budget
+description: Run soroban-trace check against a transaction XDR envelope or fixture and export pass/report outputs for PR comments or job summaries.
+author: soroban-relay-labs
+branding:
+  icon: activity
+  color: blue
+
+inputs:
+  xdr-file:
+    description: Path to a JSON fixture (with envelopeXdr) or raw base64 XDR file to check.
+    required: true
+  budget-file:
+    description: Path to the soroban-budget.json policy file.
+    required: false
+    default: soroban-budget.json
+  network:
+    description: Stellar network passphrase preset (testnet, mainnet, or futurenet).
+    required: false
+    default: testnet
+  format:
+    description: Report output format (markdown, text, or json).
+    required: false
+    default: markdown
+  node-version:
+    description: Node.js version used to run the soroban-trace CLI.
+    required: false
+    default: "20"
+
+outputs:
+  pass:
+    description: "`true` when all budget checks pass, otherwise `false`."
+    value: ${{ steps.check.outputs.pass }}
+  report:
+    description: Formatted budget report produced by soroban-trace check.
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: Build soroban-trace CLI
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        npm run build
+    - name: Run soroban-trace budget check
+      id: check
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        XDR_FILE: ${{ inputs.xdr-file }}
+        BUDGET_FILE: ${{ inputs.budget-file }}
+        NETWORK: ${{ inputs.network }}
+        FORMAT: ${{ inputs.format }}
+      run: bash "${{ github.action_path }}/scripts/action-check.sh"
